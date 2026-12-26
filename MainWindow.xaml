@@ -1,0 +1,220 @@
+<Window x:Class="SmartTeachTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartTeachTool - 一站式 STP 扩展市场"
+        Width="1320" Height="900" MinWidth="1080" MinHeight="680"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
+        FontFamily="{StaticResource AppFont}">
+
+    <Window.Resources>
+        <!-- 区块标题 -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        </Style>
+        <Style x:Key="MoreLink" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextSub}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="6,2">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="0,3">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RowName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="RowDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSub}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= 顶栏 ================= -->
+        <Border Grid.Row="0" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <Grid Margin="30,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/logo.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="扩展市场" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+                    <RadioButton x:Name="NavHome" Style="{StaticResource NavItem}" Content="首页" GroupName="Nav" IsChecked="True" Tag="home" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavPlugin" Style="{StaticResource NavItem}" Content="插件" GroupName="Nav" Tag="plugin" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavTheme" Style="{StaticResource NavItem}" Content="主题" GroupName="Nav" Tag="theme" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" Content="关于" GroupName="Nav" Tag="about" Checked="Nav_Checked"/>
+                </StackPanel>
+
+                <Border Grid.Column="2" Width="250" Height="36" CornerRadius="18" Background="{StaticResource Chip}"
+                        VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Grid Margin="14,0,12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                   Foreground="{StaticResource TextSub}" VerticalAlignment="Center"/>
+                        <Grid Grid.Column="1" Margin="8,0,0,0">
+                            <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" TextChanged="SearchBox_TextChanged"/>
+                            <TextBlock x:Name="SearchHint" Text="搜索插件、主题" FontSize="13"
+                                       Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="StpChip" Style="{StaticResource PillGhost}" Padding="12,6" Click="StpChip_Click"
+                            ToolTip="点击指定 SmartTeachPen 的安装目录"/>
+                    <Button Style="{StaticResource PillGhost}" Padding="12,6" Margin="8,0,0,0" Click="LocalInstall_Click"
+                            Content="从本地安装…"/>
+                    <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource AccentSoft}" Margin="14,0,0,0">
+                        <TextBlock Text="H" FontSize="14" FontWeight="Bold" Foreground="{StaticResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= 内容 ================= -->
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,0,0">
+            <Grid MaxWidth="1140" Margin="24,22,24,44">
+                <StackPanel x:Name="PageHome">
+                    <StackPanel x:Name="BannerRow" Orientation="Horizontal"/>
+                    <Grid Margin="0,28,0,0">
+                        <TextBlock Text="精选插件" Style="{StaticResource SectionTitle}"/>
+                        <Button Style="{StaticResource MoreLink}" Content="查看更多  ›" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" Click="GoPlugin_Click"/>
+                    </Grid>
+                    <WrapPanel x:Name="FeaturedPlugins" Margin="0,16,0,0"/>
+
+                    <Grid Margin="0,26,0,0">
+                        <TextBlock Text="精选主题" Style="{StaticResource SectionTitle}"/>
+                        <Button Style="{StaticResource MoreLink}" Content="查看更多  ›" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" Click="GoTheme_Click"/>
+                    </Grid>
+                    <WrapPanel x:Name="FeaturedThemes" Margin="0,16,0,0"/>
+
+                    <Grid Margin="0,26,0,0">
+                        <TextBlock Text="大家都在用" Style="{StaticResource SectionTitle}"/>
+                        <Button Style="{StaticResource MoreLink}" Content="查看更多  ›" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" Click="GoPlugin_Click"/>
+                    </Grid>
+                    <UniformGrid x:Name="PopularGrid" Columns="2" Margin="0,14,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="PagePlugins" Visibility="Collapsed">
+                    <TextBlock Text="插件" Style="{StaticResource SectionTitle}" FontSize="26"/>
+                    <TextBlock x:Name="PluginSubtitle" Style="{StaticResource RowDesc}" Margin="0,6,0,0" FontSize="13"/>
+                    <WrapPanel x:Name="PluginGrid" Margin="0,20,0,0"/>
+                    <Border x:Name="PluginEmpty" Style="{StaticResource Card}" Padding="24" Margin="0,8,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="什么都没找到" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="换个关键词，或者点右上「从本地安装…」直接装一个 .stp.plugins" Style="{StaticResource RowDesc}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="PageThemes" Visibility="Collapsed">
+                    <TextBlock Text="主题" Style="{StaticResource SectionTitle}" FontSize="26"/>
+                    <TextBlock x:Name="ThemeSubtitle" Style="{StaticResource RowDesc}" Margin="0,6,0,0" FontSize="13"/>
+                    <WrapPanel x:Name="ThemeGrid" Margin="0,20,0,0"/>
+                    <Border x:Name="ThemeEmpty" Style="{StaticResource Card}" Padding="24" Margin="0,8,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="什么都没找到" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="换个关键词，或者点右上「从本地安装…」直接装一个 .stptm" Style="{StaticResource RowDesc}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="Assets/logo.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel Margin="18,2,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="SmartTeachTool" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="9" Padding="8,2" Margin="10,2,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="1.0.1 BETA" FontSize="11.5" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="一站式 STP 扩展市场 · 官方原生客户端" Style="{StaticResource RowDesc}" FontSize="13.5" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20" Margin="0,22,0,0">
+                        <StackPanel>
+                            <TextBlock Text="它能做什么" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource RowDesc}" Margin="0,10,0,0" TextWrapping="Wrap" Text="装插件：把 .stp.plugins 扩展包装进 SmartTeachPen，装完即启用。&#10;换主题：把 .stptm 主题包放进 data\themes，回设置里点一下就是全班的样子。&#10;一个 exe 直接跑，不写注册表、不装服务，所有东西都在 STP 自己的 data 目录里。"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="关于 SmartTeachPen" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="AboutStp" Style="{StaticResource RowDesc}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            <Button x:Name="AboutStpFolder" Style="{StaticResource Link}" Content="打开 STP 数据目录" Margin="0,10,0,0" Click="OpenStpData_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="链接" FontSize="16" FontWeight="SemiBold"/>
+                            <Button Style="{StaticResource Link}" Content="SmartTeachPen 仓库  ·  github.com/HelloBang-Dev/SmartTeachPen" Margin="0,10,0,0" Tag="https://github.com/HelloBang-Dev/SmartTeachPen" Click="OpenLink_Click"/>
+                            <Button Style="{StaticResource Link}" Content="问题反馈  ·  github.com/HelloBang-Dev/SmartTeachPen/issues" Margin="0,4,0,0" Tag="https://github.com/HelloBang-Dev/SmartTeachPen/issues" Click="OpenLink_Click"/>
+                            <Button Style="{StaticResource Link}" Content="插件开发指南  ·  docs/插件开发指南.md" Margin="0,4,0,0" Tag="docs" Click="OpenDoc_Click"/>
+                            <Button Style="{StaticResource Link}" Content="主题包制作  ·  docs/主题包制作.md" Margin="0,4,0,0" Tag="theme-doc" Click="OpenDoc_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="开源与致谢" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource RowDesc}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       Text="SmartTeachTool 与 SmartTeachPen 同为 GPL-3.0 开源，作者 HelloBang-Dev。&#10;界面参照华为应用市场的版式，仅作视觉参考；logo、文案与代码均为自有。"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="SmartTeachTool 版权所有 © 2026 HelloBang-Dev · GPL-3.0 · 版本 1.0.1 BETA"
+                               FontSize="12" Foreground="{StaticResource TextFaint}" Margin="0,22,0,0"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
