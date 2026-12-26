@@ -58,17 +58,6 @@ SmartTeachTool 不替代 SmartTeachPen 主程序，而是作为插件体系的�
 - 课件增强、投屏、截图与录屏
 - 自定义快捷操作和教学工具面板
 
-## 截图预览
-
-> 将截图放入 `Assets/Screenshots/` 目录后，取消下面的注释即可。
-
-<!--
-<p align="center">
-  <img src="Assets/Screenshots/plugin-manager.png" width="80%" alt="插件管理界面">
-</p>
--->
-
-## 快速开始
 
 ### 环境要求
 
