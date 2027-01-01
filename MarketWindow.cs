@@ -26,6 +26,8 @@ public sealed class MarketWindow : Window
     private readonly SolidColorBrush _accent;
     private readonly Border _logo;
     private readonly ContentControl _body = new();
+    private readonly (string Glyph, string Title, Func<Control> Build)[] _pages;
+    private int _page;
 
     private static readonly FontFamily Icon = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
@@ -44,7 +46,7 @@ public sealed class MarketWindow : Window
         Height = 640;
         MinWidth = 820;
         MinHeight = 540;
-        WindowDecorations = WindowDecorations.None;
+        SystemDecorations = SystemDecorations.None;
         ShowInTaskbar = false;
         Background = _bg;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -116,13 +118,14 @@ public sealed class MarketWindow : Window
         // ---- 主体：左导航 + 右内容 ----
         var split = new Grid { ColumnDefinitions = new ColumnDefinitions("196,*") };
         var nav = new StackPanel { Spacing = 4, Margin = new Thickness(14, 6, 8, 14) };
-        var pages = new (string Glyph, string Title, Func<Control> Build)[]
+        _pages = new (string Glyph, string Title, Func<Control> Build)[]
         {
             ("\uE80F", "首页", BuildHome),
             ("\uE7B8", "插件", () => BuildList("插件")),
             ("\uE790", "主题", BuildThemes),
             ("\uE946", "关于", BuildAbout)
         };
+        var pages = _pages;
 
         var buttons = new List<Button>();
         for (var i = 0; i < pages.Length; i++)
@@ -151,6 +154,7 @@ public sealed class MarketWindow : Window
             {
                 for (var k = 0; k < buttons.Count; k++)
                     buttons[k].Background = k == idx ? new SolidColorBrush(Color.Parse(_dark ? "#2EFFFFFF" : "#14000000")) : Brushes.Transparent;
+                _page = idx;
                 _body.Content = pages[idx].Build();
             };
             buttons.Add(b);
@@ -245,6 +249,10 @@ public sealed class MarketWindow : Window
         };
         panel.Children.Add(hero);
 
+        // 导入：手上有 .stpspi 直接装，不用等上架
+        panel.Children.Add(Section("导入", "手上已经有插件包就直接装，装完立刻加载，不用重启主程序。"));
+        panel.Children.Add(ImportRow());
+
         // 推荐横排
         panel.Children.Add(Section("推荐", "装机必备的几个，点开就是下载页。"));
         var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemWidth = 236, ItemHeight = 128 };
@@ -258,6 +266,7 @@ public sealed class MarketWindow : Window
     {
         var panel = new StackPanel { Spacing = 10 };
         panel.Children.Add(Head(category, "点卡片右下角的按钮去对应仓库的 Releases 下载 .stpspi，装完回到设置里启用。"));
+        panel.Children.Add(ImportRow());
 
         var list = new StackPanel { Spacing = 8 };
         foreach (var item in Catalog.Items.Where(i => i.Category == category)) list.Children.Add(Card(item));
@@ -344,6 +353,84 @@ public sealed class MarketWindow : Window
         panel.Children.Add(links);
 
         return Scroll(panel);
+    }
+
+    // ---------------- 导入 ----------------
+
+    /// <summary>「导入插件包」那一排按钮。</summary>
+    private Control ImportRow()
+    {
+        var row = new WrapPanel { Orientation = Orientation.Horizontal };
+
+        var stp = new Button
+        {
+            Content = "导入插件包（.stpspi）",
+            FontSize = 12,
+            Padding = new Thickness(14, 6),
+            Margin = new Thickness(0, 0, 8, 8),
+            Background = _accent,
+            Foreground = Brushes.White
+        };
+        stp.Click += (_, _) => ImportStp();
+        row.Children.Add(stp);
+
+        var ci = new Button
+        {
+            Content = "导入 CI 插件包（.cipx）",
+            FontSize = 12,
+            Padding = new Thickness(14, 6),
+            Margin = new Thickness(0, 0, 8, 8),
+            Background = new SolidColorBrush(Color.Parse(_dark ? "#2AFFFFFF" : "#0F000000")),
+            Foreground = _fg
+        };
+        ci.Click += (_, _) => ImportCi();
+        row.Children.Add(ci);
+
+        return row;
+    }
+
+    private void ImportStp()
+    {
+        _host.PickFile("stpspi", "选择 STP 插件包（.stpspi）", path =>
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                var id = _host.InstallPluginPackage(path);
+                _host.Toast("已导入并启用插件：" + id);
+            }
+            catch (Exception ex)
+            {
+                _host.Toast("导入失败：" + ex.Message);
+            }
+            Refresh();
+        });
+    }
+
+    private void ImportCi()
+    {
+        _host.PickFile("cipx", "选择 ClassIsland 插件包（.cipx）", path =>
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                var to = _host.InstallCiPackage(path);
+                _host.Toast("已放进 CI 插件包目录，到「CI 插件」页点重新载入即可生效：" + Path.GetFileName(to));
+            }
+            catch (Exception ex)
+            {
+                _host.Toast("导入失败：" + ex.Message);
+            }
+            Refresh();
+        });
+    }
+
+    /// <summary>装完重新扫一遍，当前页原地刷新。</summary>
+    private void Refresh()
+    {
+        try { Catalog.Load(_host); } catch { }
+        if (_pages is null || _page < 0 || _page >= _pages.Length) return;
+        _body.Content = _pages[_page].Build();
     }
 
     // ---------------- 组件 ----------------
@@ -491,5 +578,6 @@ public sealed class MarketWindow : Window
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
     }
 }
+
 
 
