@@ -45,6 +45,7 @@ public sealed class MarketWindow : Window
         MinWidth = 820;
         MinHeight = 540;
         WindowDecorations = WindowDecorations.None;
+        ShowInTaskbar = false;
         Background = _bg;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         CanResize = false;
@@ -347,6 +348,40 @@ public sealed class MarketWindow : Window
 
     // ---------------- 组件 ----------------
 
+    /// <summary>插件自己带图标的就用真图标，没带的才退回字体图标。</summary>
+    private Control IconOf(MarketItem item, bool compact)
+    {
+        if (item.IconPath.Length > 0 && File.Exists(item.IconPath))
+        {
+            try
+            {
+                var bmp = new Avalonia.Media.Imaging.Bitmap(item.IconPath);
+                return new Border
+                {
+                    CornerRadius = new CornerRadius(8),
+                    ClipToBounds = true,
+                    Child = new Image
+                    {
+                        Source = bmp,
+                        Stretch = Stretch.UniformToFill,
+                        Width = compact ? 32 : 36,
+                        Height = compact ? 32 : 36
+                    }
+                };
+            }
+            catch { }
+        }
+        return new TextBlock
+        {
+            Text = item.Glyph,
+            FontFamily = Icon,
+            FontSize = compact ? 15 : 17,
+            Foreground = _fg,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+    }
+
     private Control Card(MarketItem item, bool compact = false)
     {
         var badge = new Border
@@ -369,15 +404,7 @@ public sealed class MarketWindow : Window
             Height = compact ? 32 : 36,
             CornerRadius = new CornerRadius(10),
             Background = new SolidColorBrush(Color.Parse(_dark ? "#2EFFFFFF" : "#11000000")),
-            Child = new TextBlock
-            {
-                Text = item.Glyph,
-                FontFamily = Icon,
-                FontSize = compact ? 15 : 17,
-                Foreground = _fg,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            }
+            Child = IconOf(item, compact)
         };
         top.Children.Add(badgeHost);
 
@@ -464,4 +491,5 @@ public sealed class MarketWindow : Window
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
     }
 }
+
 

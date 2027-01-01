@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="manifest.json;icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="DeployToStp" AfterTargets="Build">
@@ -37,7 +37,9 @@
     <MakeDir Directories="$(StpPluginDir)" />
     <Copy SourceFiles="$(TargetDir)$(AssemblyName).dll" DestinationFolder="$(StpPluginDir)" />
     <Copy SourceFiles="manifest.json" DestinationFolder="$(StpPluginDir)" />
+    <Copy SourceFiles="icon.png" DestinationFolder="$(StpPluginDir)" Condition="Exists('icon.png')" />
     <Message Importance="high" Text="已部署插件到 $(StpPluginDir)" />
   </Target>
 
 </Project>
+

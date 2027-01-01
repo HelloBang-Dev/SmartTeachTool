@@ -105,6 +105,8 @@ public sealed class MarketItem
     public string Note { get; set; } = "";
     public bool Installed { get; set; }
     public string InstalledVersion { get; set; } = "";
+    /// <summary>插件目录里自带的 icon.png，卡片上直接用真图标，不拿字体图标凑。</summary>
+    public string IconPath { get; set; } = "";
 }
 
 public static class Catalog
@@ -161,6 +163,7 @@ public static class Catalog
         CiPackages.Clear();
 
         var local = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var icons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
             var dir = Path.Combine(host.StpDataDirectory, "plugins");
@@ -177,6 +180,8 @@ public static class Catalog
                         var ver = Str(r, "version");
                         if (id.Length == 0) id = Path.GetFileName(pd);
                         local[id] = ver;
+                        var icon = Path.Combine(pd, "icon.png");
+                        if (File.Exists(icon)) icons[id] = icon;
                     }
                     catch { }
                 }
@@ -205,7 +210,8 @@ public static class Catalog
                 Url = b.Url,
                 Note = b.Note,
                 Installed = local.ContainsKey(b.Id),
-                InstalledVersion = local.TryGetValue(b.Id, out var v) ? v : ""
+                InstalledVersion = local.TryGetValue(b.Id, out var v) ? v : "",
+                IconPath = icons.TryGetValue(b.Id, out var ip) ? ip : ""
             });
         }
 
@@ -221,7 +227,8 @@ public static class Catalog
                 Summary = "本机已安装的插件",
                 Category = "插件",
                 Installed = true,
-                InstalledVersion = kv.Value
+                InstalledVersion = kv.Value,
+                IconPath = icons.TryGetValue(kv.Key, out var ip2) ? ip2 : ""
             });
         }
     }
@@ -229,6 +236,7 @@ public static class Catalog
     private static string Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 }
+
 
 
 
