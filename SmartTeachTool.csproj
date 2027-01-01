@@ -13,7 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="bin/**;obj/**" />
+    <Compile Remove="bin/**;obj/**;_legacy_wpf/**" />
+    <AvaloniaXaml Remove="_legacy_wpf/**" />
+    <None Remove="_legacy_wpf/**" />
+    <Page Remove="_legacy_wpf/**" />
   </ItemGroup>
 
   <ItemGroup>
