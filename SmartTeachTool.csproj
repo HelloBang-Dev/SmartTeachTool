@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SmartTeachTool</AssemblyName>
+    <RootNamespace>SmartTeachTool</RootNamespace>
+    <Version>1.0.0</Version>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <PluginId>ink.kina.stp.stt</PluginId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="bin/**;obj/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartTeachPen\SmartTeachPen.Sdk\SmartTeachPen.Sdk.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="DeployToStp" AfterTargets="Build">
+    <PropertyGroup>
+      <StpPluginDir>$(LOCALAPPDATA)\SmartTeachPen\data\plugins\$(PluginId)</StpPluginDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(StpPluginDir)" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).dll" DestinationFolder="$(StpPluginDir)" />
+    <Copy SourceFiles="manifest.json" DestinationFolder="$(StpPluginDir)" />
+    <Message Importance="high" Text="已部署插件到 $(StpPluginDir)" />
+  </Target>
+
+</Project>

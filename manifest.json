@@ -1,0 +1,9 @@
+{
+  "id": "ink.kina.stp.stt",
+  "name": "SmartTeachTool",
+  "version": "1.0.0",
+  "entry": "SmartTeachTool.dll",
+  "apiVersion": "2.0",
+  "author": "HelloBang-Dev",
+  "description": "SmartTeachPen 原生扩展市场：插件、主题一处装齐，不另开独立进程"
+}
